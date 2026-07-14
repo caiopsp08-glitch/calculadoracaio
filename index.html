@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora do Caio – Juros Compostos</title>
+  <meta name="description" content="Descubra quanto falta para a sua liberdade financeira. Simule aportes, rentabilidade e prazo com a calculadora de juros compostos do Caio Parreira." />
+  <link rel="canonical" href="https://calculadoracaio.com.br/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Calculadora do Caio" />
+  <meta property="og:title" content="Calculadora do Caio – Juros Compostos" />
+  <meta property="og:description" content="Descubra quanto falta para a sua liberdade financeira. Simule aportes, rentabilidade e prazo com a calculadora de juros compostos do Caio Parreira." />
+  <meta property="og:url" content="https://calculadoracaio.com.br/" />
+  <meta name="twitter:card" content="summary" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #E8E4D8;
+      --card:        #FEFCF4;
+      --card-border: #1C1814;
+      --blue:        #2C6E49;
+      --blue-dark:   #1C1814;
+      --blue-glow:   rgba(44,110,73,0.18);
+      --gold:        #7EC820;
+      --text:        #1C1814;
+      --text-dim:    #5A6B5C;
+      --muted:       #8A8478;
+      --green:       #2C6E49;
+      --yellow:      #E8A020;
+      --red:         #D64045;
+      --radius:      4px;
+      --radius-sm:   4px;
+      --panel:       #EBF2E6;
+      --panel2:      #F0EDE2;
+      --shadow:      3px 3px 0 #1C1814;
+      --shadow-s:    2px 2px 0 #1C1814;
+      --mono:        'JetBrains Mono', 'Fira Code', Consolas, monospace;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before, body::after { content: none; }
+
+    /* ── TOP LINE ── */
+    .header-bar {
+      position: relative; z-index: 10;
+      width: 100%; height: 6px;
+      background: var(--gold);
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: relative; z-index: 10;
+      background: var(--card);
+      border-bottom: 2px solid var(--card-border);
+      color: var(--text);
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 18px; flex: 1; min-width: 0; }
+
+    .icon-frame {
+      width: 44px; height: 44px;
+      border-radius: 2px;
+      border: 2px solid var(--card-border);
+      background: var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-s);
+    }
+    .icon-frame svg { width: 26px; height: 26px; }
+
+    .header-text { display: flex; flex-direction: column; gap: 6px; }
+
+    .header-title {
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+      letter-spacing: -0.5px;
+      line-height: 1;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .header-title .gold {
+      color: var(--blue);
+    }
+
+    .header-subtitle {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: clamp(0.56rem, 1vw, 0.64rem);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .header-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+
+    .btn-whatsapp {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 15px;
+      border-radius: 2px;
+      border: 2px solid var(--card-border);
+      background: var(--card);
+      box-shadow: var(--shadow-s);
+      text-decoration: none; cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease; white-space: nowrap;
+    }
+    .btn-whatsapp:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--card-border);
+    }
+    .btn-whatsapp svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .btn-whatsapp span {
+      font-family: var(--mono);
+      font-weight: 700; font-size: 0.72rem; color: #1E8A3E; letter-spacing: 0.3px;
+    }
+
+    .divider-v { width: 2px; height: 28px; background: var(--card-border); flex-shrink: 0; opacity: 0.15; }
+
+    .btn-simular {
+      display: flex; align-items: center;
+      padding: 8px 18px;
+      border-radius: 2px;
+      border: 2px solid var(--card-border);
+      background: var(--blue);
+      box-shadow: var(--shadow-s);
+      cursor: pointer; text-decoration: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease; white-space: nowrap;
+    }
+    .btn-simular:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--card-border);
+    }
+    .btn-simular span {
+      font-family: var(--mono);
+      font-weight: 700; font-size: 0.68rem;
+      letter-spacing: 1.5px; text-transform: uppercase; color: #FEFCF4;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center; font-size: 0.63rem;
+      color: var(--muted); margin-top: 36px;
+      font-weight: 500; line-height: 2; letter-spacing: 0.3px;
+      font-family: var(--mono);
+    }
+    footer a { color: var(--blue); text-decoration: none; font-weight: 700; }
+    footer a:hover { color: var(--yellow); }
+
+    /* ── MODAL ── */
+    .lead-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(28, 24, 20, 0.55);
+      z-index: 1000; align-items: center; justify-content: center; padding: 20px;
+    }
+    .lead-overlay.open { display: flex; }
+
+    .lead-modal {
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: 4px; padding: 40px 36px 36px;
+      max-width: 420px; width: 100%; position: relative;
+      box-shadow: 6px 6px 0 var(--card-border);
+    }
+    .lead-modal-bar {
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 6px; border-radius: 2px 2px 0 0;
+      background: var(--gold);
+    }
+    .lead-modal-close {
+      position: absolute; top: 14px; right: 16px;
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      color: var(--text); font-size: 1.1rem; cursor: pointer;
+      width: 30px; height: 30px; border-radius: 2px;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.15s;
+    }
+    .lead-modal-close:hover { transform: translate(-1px,-1px); box-shadow: 2px 2px 0 var(--card-border); }
+    .lead-modal-icon {
+      width: 48px; height: 48px; border-radius: 2px;
+      border: 2px solid var(--card-border);
+      background: var(--panel);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-s);
+    }
+    .lead-modal h2 {
+      font-family: system-ui, sans-serif; font-weight: 800;
+      font-size: 1.2rem; color: var(--text);
+      letter-spacing: -0.3px; margin-bottom: 8px;
+    }
+    .lead-modal p { font-size: 0.8rem; color: var(--muted); line-height: 1.6; margin-bottom: 24px; }
+    .lead-field { margin-bottom: 14px; }
+    .lead-field label {
+      display: block; font-family: var(--mono); font-size: 0.6rem; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--forest, var(--blue)); margin-bottom: 7px;
+    }
+    .lead-field input {
+      width: 100%; padding: 12px 14px; border-radius: 2px;
+      border: 2px solid var(--card-border);
+      background: var(--panel2); color: var(--text);
+      font-family: system-ui, sans-serif; font-size: 0.9rem; outline: none;
+      transition: box-shadow 0.15s;
+    }
+    .lead-field input::placeholder { color: var(--muted); opacity: 0.6; }
+    .lead-field input:focus { box-shadow: 0 0 0 3px rgba(44,110,73,0.15); }
+    .lead-btn {
+      width: 100%; margin-top: 8px; padding: 14px; border-radius: 2px; border: 2px solid var(--card-border);
+      background: var(--blue);
+      color: #FEFCF4; font-family: var(--mono);
+      font-weight: 700; font-size: 0.78rem; letter-spacing: 1.5px;
+      text-transform: uppercase; cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s; box-shadow: var(--shadow);
+    }
+    .lead-btn:hover { box-shadow: 5px 5px 0 var(--card-border); transform: translate(-1px,-1px); }
+    .lead-btn:active { transform: translate(0,0); box-shadow: var(--shadow); }
+    .lead-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .lead-privacy { text-align: center; margin-top: 14px; font-family: var(--mono); font-size: 0.6rem; color: var(--muted); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 760px) {
+      header { padding: 16px 20px; flex-wrap: wrap; gap: 14px; }
+      .header-right { width: 100%; justify-content: flex-start; }
+      .header-title { white-space: normal; }
+    }
+    @media (max-width: 480px) {
+      .btn-whatsapp span { display: none; }
+      .btn-whatsapp { padding: 9px 12px; }
+    }
+
+    @media (max-width: 900px) {
+      .kpi-cards { grid-template-columns: 1fr 1fr 1fr; }
+      .summary-bar { gap: 0; flex-wrap: wrap; }
+      .summary-item { padding: 4px 10px; }
+    }
+
+    @media (max-width: 768px) {
+      .dashboard-wrapper { grid-template-columns: 1fr; }
+      .left-panel {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 2px solid var(--card-border);
+      }
+      .btn-pdf { margin-top: 0; }
+      .kpi-cards { grid-template-columns: 1fr 1fr; }
+      .kpi-card:last-child { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 480px) {
+      .kpi-cards { grid-template-columns: 1fr; }
+      .kpi-card:last-child { grid-column: unset; }
+      .summary-bar { display: none; }
+      .chart-controls { flex-direction: column; align-items: flex-start; }
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.4s cubic-bezier(0.16,1,0.3,1) both; }
+    .fade-up:nth-child(2) { animation-delay: 0.08s; }
+    .fade-up:nth-child(3) { animation-delay: 0.16s; }
+
+    /* ── DASHBOARD WRAPPER ── */
+    .dashboard-wrapper {
+      position: relative; z-index: 1;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      min-height: calc(100vh - 54px);
+      align-items: start;
+    }
+
+    /* ── LEFT PANEL ── */
+    .left-panel {
+      position: sticky;
+      top: 0;
+      height: calc(100vh - 54px);
+      overflow-y: auto;
+      background: var(--panel2);
+      border-right: 2px solid var(--card-border);
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.63rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--blue);
+      margin-bottom: 4px;
+    }
+    .panel-title-accent {
+      display: block;
+      width: 10px; height: 10px;
+      background: var(--gold);
+      border: 1.5px solid var(--card-border);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .param-fields { display: flex; flex-direction: column; gap: 14px; }
+
+    .param-field { display: flex; flex-direction: column; gap: 5px; }
+
+    .param-field label {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .param-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .param-prefix {
+      position: absolute; left: 12px;
+      font-size: 0.85rem; font-weight: 700; color: var(--muted);
+      pointer-events: none; transition: color 0.2s;
+      z-index: 1;
+    }
+    .param-suffix {
+      position: absolute; right: 12px;
+      font-size: 0.85rem; font-weight: 700; color: var(--muted);
+      pointer-events: none;
+    }
+    .param-input-wrap input {
+      width: 100%; height: 46px;
+      border: 2px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem; font-weight: 700;
+      font-family: system-ui, sans-serif;
+      color: var(--text);
+      background: var(--card);
+      outline: none;
+      padding: 0 14px 0 36px;
+      transition: box-shadow 0.15s, transform 0.15s;
+      appearance: none;
+    }
+    .param-input-wrap input.no-prefix { padding: 0 36px 0 14px; }
+    .param-input-wrap input:focus {
+      box-shadow: 3px 3px 0 var(--card-border);
+      transform: translate(-1px,-1px);
+    }
+    .param-input-wrap:focus-within .param-prefix { color: var(--blue); }
+
+    .param-hint {
+      font-family: var(--mono);
+      font-size: 0.58rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .panel-divider { height: 2px; background: var(--card-border); margin: 4px 0; opacity: 0.12; }
+
+    .btn-pdf {
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      width: 100%; height: 42px;
+      border: 2px solid var(--card-border);
+      background: var(--gold);
+      box-shadow: var(--shadow-s);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.68rem; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      margin-top: auto;
+    }
+    .btn-pdf:hover {
+      transform: translate(-1px,-1px);
+      box-shadow: 4px 4px 0 var(--card-border);
+    }
+
+    /* ── RIGHT PANEL ── */
+    .right-panel {
+      position: relative; z-index: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 54px);
+      background: var(--card);
+    }
+
+    /* ── SUMMARY BAR ── */
+    .summary-bar {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      padding: 12px 24px;
+      background: var(--panel);
+      border-bottom: 2px solid var(--card-border);
+      flex-wrap: wrap;
+    }
+    .summary-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 0 16px;
+    }
+    .summary-item:first-child { padding-left: 0; }
+    .summary-label {
+      font-family: var(--mono);
+      font-size: 0.56rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+    }
+    .summary-value {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .summary-sep {
+      width: 1px; height: 28px;
+      background: var(--card-border);
+      opacity: 0.15;
+      flex-shrink: 0;
+    }
+
+    /* ── KPI CARDS ── */
+    .kpi-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      padding: 20px 24px 16px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: 4px;
+      box-shadow: var(--shadow);
+      padding: 16px 18px;
+      display: flex; flex-direction: column; gap: 6px;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .kpi-card:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--card-border); }
+    .kpi-card.kpi-green { background: var(--panel); }
+    .kpi-card.kpi-highlight {
+      background: var(--blue);
+      border-color: var(--card-border);
+    }
+    .kpi-label {
+      display: flex; align-items: center; gap: 5px;
+      font-family: var(--mono);
+      font-size: 0.58rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1.5px;
+      color: var(--muted);
+    }
+    .kpi-card.kpi-green .kpi-label { color: var(--forest, #2C6E49); }
+    .kpi-card.kpi-highlight .kpi-label { color: #FEFCF4; opacity: 0.75; }
+    .kpi-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-family: system-ui, sans-serif;
+      color: var(--text);
+      letter-spacing: -0.5px;
+      transition: color 0.3s;
+    }
+    .kpi-card.kpi-green .kpi-value { color: var(--green); }
+    .kpi-card.kpi-highlight .kpi-value { color: #FEFCF4; }
+
+    /* ── CHART SECTION ── */
+    .chart-section {
+      padding: 0 24px 16px;
+      flex-shrink: 0;
+    }
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chart-title {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--blue);
+      flex-shrink: 0;
+    }
+    .chart-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chart-tabs {
+      display: flex;
+      border: 2px solid var(--card-border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .chart-tab {
+      padding: 5px 12px;
+      font-family: var(--mono);
+      font-size: 0.64rem; font-weight: 600;
+      border: none; cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      background: var(--card);
+      color: var(--muted);
+      letter-spacing: 0.3px;
+    }
+    .chart-tab + .chart-tab { border-left: 2px solid var(--card-border); }
+    .chart-tab.active {
+      background: var(--blue);
+      color: #FEFCF4;
+    }
+    .add-indice-wrap { position: relative; }
+    .btn-add-indice {
+      padding: 5px 12px;
+      font-family: var(--mono);
+      font-size: 0.64rem; font-weight: 600;
+      border: 2px solid var(--card-border);
+      border-radius: 4px;
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      white-space: nowrap;
+    }
+    .btn-add-indice:hover { transform: translate(-1px,-1px); box-shadow: var(--shadow-s); }
+    .indices-dropdown {
+      display: none;
+      position: absolute; top: calc(100% + 6px); right: 0; z-index: 100;
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: 4px;
+      min-width: 200px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .indices-dropdown.open { display: block; }
+    .indice-option {
+      padding: 10px 14px;
+      font-size: 0.72rem; font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.1s;
+      border-bottom: 1px solid var(--panel2);
+    }
+    .indice-option:last-child { border-bottom: none; }
+    .indice-option:hover { background: var(--panel); }
+    .indice-custom {
+      display: flex; align-items: center; gap: 6px;
+      cursor: default;
+    }
+    .indice-custom input {
+      width: 60px; height: 26px;
+      background: var(--panel2);
+      border: 1.5px solid var(--card-border);
+      border-radius: 3px;
+      color: var(--text); font-size: 0.72rem;
+      padding: 0 6px; outline: none;
+      font-family: var(--mono);
+    }
+    .indice-custom button {
+      padding: 3px 8px; border-radius: 3px;
+      background: var(--blue); border: 1.5px solid var(--card-border);
+      color: #FEFCF4; font-size: 0.72rem; font-weight: 700;
+      cursor: pointer;
+    }
+    .indices-ativas {
+      display: flex; gap: 6px; flex-wrap: wrap;
+      margin-bottom: 8px; min-height: 0;
+    }
+    .indice-chip {
+      display: flex; align-items: center; gap: 5px;
+      padding: 3px 10px 3px 8px;
+      border-radius: 20px;
+      font-family: var(--mono);
+      font-size: 0.6rem; font-weight: 700;
+      border: 1.5px solid;
+    }
+    .indice-chip .chip-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .indice-chip button {
+      background: none; border: none; color: inherit;
+      cursor: pointer; font-size: 0.75rem; padding: 0; margin-left: 2px;
+      opacity: 0.6; transition: opacity 0.15s;
+    }
+    .indice-chip button:hover { opacity: 1; }
+    .chart-wrap { position: relative; height: 220px; }
+
+    /* ── TABLE ── */
+    .table-section {
+      padding: 0 24px 32px;
+      overflow-x: auto;
+    }
+    .tabela-evolucao {
+      width: 100%; border-collapse: collapse;
+      font-family: system-ui, sans-serif;
+      border: 2px solid var(--card-border);
+    }
+    .tabela-evolucao thead tr {
+      background: var(--blue);
+    }
+    .tabela-evolucao th {
+      padding: 10px 10px;
+      font-family: var(--mono);
+      font-size: 0.58rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1px;
+      color: #FEFCF4; text-align: left;
+    }
+    .tabela-evolucao th.col-expand { width: 28px; }
+    .tabela-evolucao td {
+      padding: 10px 10px;
+      font-size: 0.75rem; font-weight: 600;
+      border-bottom: 1px solid var(--panel2);
+      color: var(--text-dim);
+    }
+    .tabela-evolucao tbody tr:not(.row-mes):nth-child(even) { background: var(--panel2); }
+    .tabela-evolucao tbody tr.row-ano:hover { background: var(--panel); }
+    .tabela-evolucao tbody tr.row-ano.expanded { background: var(--panel); }
+    .tabela-evolucao td.col-ano { font-weight: 800; color: var(--text); }
+    .tabela-evolucao td.col-juros { color: var(--green); font-weight: 700; }
+    .tabela-evolucao td.col-patrim { color: var(--blue); font-weight: 700; }
+    .btn-expand {
+      background: none; border: none;
+      color: var(--muted); font-size: 0.65rem;
+      cursor: pointer; padding: 2px 4px;
+      transition: transform 0.15s, color 0.15s;
+    }
+    .btn-expand.open { transform: rotate(90deg); color: var(--blue); }
+    .row-mes td {
+      padding: 6px 10px 6px 26px;
+      font-size: 0.68rem;
+      background: var(--panel);
+      color: var(--muted);
+      border-bottom: 1px solid var(--panel2);
+    }
+    .row-mes td.col-juros { color: var(--green); opacity: 0.75; }
+    .row-mes td.col-patrim { color: var(--blue); opacity: 0.75; }
+
+/* ── PRINT / PDF ── */
+@media print {
+  .header-bar { display: none; }
+  header .btn-whatsapp, header .divider-v, header .btn-simular { display: none; }
+  .left-panel { display: none !important; }
+  .dashboard-wrapper { grid-template-columns: 1fr !important; }
+  .right-panel { min-height: unset; }
+  .summary-bar { background: #f8f9fa; color: #1C1814; border-bottom: 1px solid #ddd; }
+  .summary-label, .summary-value { color: #1C1814 !important; }
+  .summary-sep { background: #ccc !important; }
+  .kpi-card { background: #F0EDE2 !important; border: 1px solid #ddd !important; box-shadow: none !important; }
+  .kpi-value, .kpi-label { color: #1C1814 !important; }
+  .kpi-card.kpi-green .kpi-value { color: #2C6E49 !important; }
+  .kpi-card.kpi-highlight { background: #EBF2E6 !important; }
+  .kpi-card.kpi-highlight .kpi-value { color: #2C6E49 !important; }
+  .chart-tab, .btn-add-indice, .add-indice-wrap { display: none; }
+  .chart-title { color: #1C1814 !important; }
+  .right-panel { background: #fff !important; color: #1C1814 !important; }
+  .tabela-evolucao th, .tabela-evolucao td { color: #1C1814 !important; }
+  .tabela-evolucao td.col-juros { color: #2C6E49 !important; }
+  .tabela-evolucao td.col-patrim { color: #2C6E49 !important; }
+  .tabela-evolucao thead tr { border-bottom: 2px solid #1C1814; }
+  .tabela-evolucao td { border-bottom: 1px solid #eee; }
+  .row-mes { display: none; }
+  .lead-overlay { display: none !important; }
+}
+  </style>
+</head>
+<body>
+
+<div class="header-bar"></div>
+<header>
+  <div class="header-left">
+    <div class="icon-frame">
+      <svg viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="6" y1="27" x2="6" y2="7" stroke="rgba(28,24,20,0.35)" stroke-width="1" stroke-linecap="round"/>
+        <line x1="6" y1="27" x2="29" y2="27" stroke="rgba(28,24,20,0.35)" stroke-width="1" stroke-linecap="round"/>
+        <defs>
+          <linearGradient id="cFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1C1814" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#1C1814" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <polygon points="6,23 11,19 16,15 20,17 24,11 29,7 29,27 6,27" fill="url(#cFill)"/>
+        <polyline points="6,23 11,19 16,15 20,17 24,11 29,7" stroke="#1C1814" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="29" cy="7" r="2.5" fill="#1C1814"/>
+        <circle cx="29" cy="7" r="5.5" fill="rgba(28,24,20,0.15)"/>
+      </svg>
+    </div>
+    <div class="header-text">
+      <div class="header-title">Calculadora <span class="gold">do Caio</span></div>
+      <div class="header-subtitle">Descubra quanto falta para a sua liberdade financeira</div>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <a class="btn-whatsapp"
+       href="https://wa.me/5535999380818?text=Ol%C3%A1%20Caio%2C%20gostaria%20de%20agendar%20um%20hor%C3%A1rio%20para%20conversar%20sobre%20investimentos."
+       target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" fill="#25D366" xmlns="http://www.w3.org/2000/svg">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+        <path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.123 1.528 5.857L.057 23.882l6.233-1.464A11.935 11.935 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.013-1.374l-.36-.213-3.7.868.933-3.617-.234-.37A9.818 9.818 0 1112 21.818z"/>
+      </svg>
+      <span>Agendar um horário</span>
+    </a>
+  </div>
+</header>
+
+<div class="dashboard-wrapper">
+
+  <!-- ── LEFT PANEL ── -->
+  <aside class="left-panel">
+    <div class="panel-section-title">
+      <span class="panel-title-accent"></span>
+      Parâmetros
+    </div>
+
+    <div class="param-fields">
+
+      <div class="param-field">
+        <label for="inicial">Valor Inicial</label>
+        <div class="param-input-wrap">
+          <span class="param-prefix">R$</span>
+          <input type="text" inputmode="decimal" id="inicial" value="1.000.000,00"
+            oninput="calcular()" onfocus="focusMoney(this)" onblur="blurMoney(this,'inicial')" />
+        </div>
+        <span class="param-hint" id="hintInicial">R$ 1.000.000</span>
+      </div>
+
+      <div class="param-field">
+        <label for="mensal">Aporte Mensal</label>
+        <div class="param-input-wrap">
+          <span class="param-prefix">R$</span>
+          <input type="text" inputmode="decimal" id="mensal" value="10.000,00"
+            oninput="calcular()" onfocus="focusMoney(this)" onblur="blurMoney(this,'mensal')" />
+        </div>
+        <span class="param-hint" id="hintMensal">R$ 10.000</span>
+      </div>
+
+      <div class="param-field">
+        <label for="taxa">Rentabilidade Anual</label>
+        <div class="param-input-wrap">
+          <input type="number" id="taxa" class="no-prefix has-suffix" min="0" max="50" step="0.1" value="12.7"
+            oninput="calcular()" />
+          <span class="param-suffix">%</span>
+        </div>
+        <span class="param-hint" id="hintTaxa">12,70% ao ano ou 1,00% ao mês</span>
+      </div>
+
+      <div class="param-field">
+        <label for="prazo">Prazo (anos)</label>
+        <div class="param-input-wrap">
+          <input type="number" id="prazo" class="no-prefix" min="1" max="50" step="1" value="5"
+            oninput="calcular()" />
+        </div>
+        <span class="param-hint" id="hintPrazo">5 anos (60 meses) na simulação</span>
+      </div>
+
+    </div>
+
+    <!-- hidden inputs mantidos para compat com JS -->
+    <input type="hidden" id="prazoUnidade" value="anos" />
+    <input type="hidden" id="taxaSelic" value="9.34" />
+    <input type="hidden" id="taxaPoup" value="6.54" />
+
+    <div class="panel-divider"></div>
+
+    <button class="btn-pdf" onclick="window.print()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      Baixar em PDF
+    </button>
+  </aside>
+
+  <!-- ── RIGHT PANEL ── -->
+  <div class="right-panel">
+
+    <!-- SUMMARY BAR -->
+    <div class="summary-bar">
+      <div class="summary-item">
+        <span class="summary-label">Valor Inicial</span>
+        <span class="summary-value" id="sumValorInicial">—</span>
+      </div>
+      <div class="summary-sep"></div>
+      <div class="summary-item">
+        <span class="summary-label">Aporte Mensal</span>
+        <span class="summary-value" id="sumAporteMensal">—</span>
+      </div>
+      <div class="summary-sep"></div>
+      <div class="summary-item">
+        <span class="summary-label">Rentab. Anual</span>
+        <span class="summary-value" id="sumRentAnual">—</span>
+      </div>
+      <div class="summary-sep"></div>
+      <div class="summary-item">
+        <span class="summary-label">Rentab. Mensal</span>
+        <span class="summary-value" id="sumRentMensal">—</span>
+      </div>
+      <div class="summary-sep"></div>
+      <div class="summary-item">
+        <span class="summary-label">Prazo</span>
+        <span class="summary-value" id="sumPrazo">—</span>
+      </div>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="kpi-cards">
+      <div class="kpi-card">
+        <span class="kpi-label">Total Investido</span>
+        <div class="kpi-value" id="kpiInvestido">—</div>
+      </div>
+      <div class="kpi-card kpi-green">
+        <span class="kpi-label">↗ Total em Juros</span>
+        <div class="kpi-value" id="kpiJuros">—</div>
+      </div>
+      <div class="kpi-card kpi-highlight">
+        <span class="kpi-label">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          Patrimônio Final
+        </span>
+        <div class="kpi-value" id="kpiFinal">—</div>
+      </div>
+    </div>
+
+    <!-- CHART SECTION -->
+    <div class="chart-section">
+      <div class="chart-header">
+        <span class="chart-title">Evolução do Patrimônio</span>
+        <div class="chart-controls">
+          <div class="chart-tabs">
+            <button class="chart-tab active" id="tabNominal" onclick="setModoChart('nominal')">Valor nominal</button>
+            <button class="chart-tab" id="tabPoderCompra" onclick="setModoChart('poder')">Poder de compra</button>
+          </div>
+          <div class="add-indice-wrap">
+            <button class="btn-add-indice" id="btnAddIndice" onclick="toggleIndicesDropdown()">+ Adicionar índice</button>
+            <div class="indices-dropdown" id="indicesDropdown">
+              <div class="indice-option" onclick="adicionarIndice('CDI',12,'#E8A020')">CDI (12% a.a.)</div>
+              <div class="indice-option" onclick="adicionarIndice('IPCA',5.5,'#D64045')">IPCA (5,5% a.a.)</div>
+              <div class="indice-option" onclick="adicionarIndice('Poupança',6,'#8B5E3C')">Poupança (6% a.a.)</div>
+              <div class="indice-option indice-custom">
+                <span>Personalizado:</span>
+                <input type="number" id="taxaCustom" placeholder="% a.a." min="0" max="50" step="0.1" onclick="event.stopPropagation()"/>
+                <button onclick="adicionarCustom()">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="indices-ativas" id="indicesAtivas"></div>
+      <div class="chart-wrap">
+        <canvas id="myChart"></canvas>
+      </div>
+    </div>
+
+    <!-- TABELA ANO A ANO -->
+    <div class="table-section">
+      <table class="tabela-evolucao">
+        <thead>
+          <tr>
+            <th class="col-expand"></th>
+            <th>Ano</th>
+            <th>Total Investido</th>
+            <th>Aporte</th>
+            <th>Juros</th>
+            <th>Patrimônio</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaBody"></tbody>
+      </table>
+    </div>
+
+  </div><!-- /.right-panel -->
+
+</div><!-- /.dashboard-wrapper -->
+
+<script>
+  let chartInstance = null;
+
+  /* ---- MONEY FORMATTING ---- */
+  function parseMoney(str) {
+    if (!str) return 0;
+    // "1.234.567,89" → 1234567.89
+    return parseFloat(String(str).replace(/\./g, '').replace(',', '.')) || 0;
+  }
+  function formatMoney(num) {
+    return num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function focusMoney(input) {
+    const num = parseMoney(input.value);
+    input.value = num ? String(num).replace('.', ',') : '';
+    input.select();
+  }
+  function blurMoney(input, id) {
+    const num = parseMoney(input.value);
+    input.value = formatMoney(num);
+    calcular();
+  }
+
+  function fmt(val) {
+    return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+  function fmtShort(val) {
+    if (val >= 1e6) return 'R$ ' + (val/1e6).toFixed(2).replace('.',',') + 'M';
+    if (val >= 1e3) return 'R$ ' + (val/1e3).toFixed(1).replace('.',',') + 'k';
+    return fmt(val);
+  }
+
+  function aaToMes(pct) { return Math.pow(1 + pct / 100, 1 / 12) - 1; }
+
+  let prevTotal = 0;
+  let modoChart = 'nominal';
+  let indicesAtivos = [];
+  const IPCA_FIXA = 0.055;
+  const CORES_INDICES = ['#E8A020','#D64045','#8B5E3C','#5A6B5C','#B8860B'];
+  let dadosAnuaisCache = [];
+  const rowsExpandidas = new Set();
+
+  function calcAnual(inicial, mensal, taxaMes, anos) {
+    const resultado = [];
+    let saldo = inicial;
+    let totalInvestido = inicial;
+    for (let ano = 1; ano <= anos; ano++) {
+      const saldoInicioAno = saldo;
+      const meses = [];
+      for (let m = 1; m <= 12; m++) {
+        const jurosMes = saldo * taxaMes;
+        saldo = saldo * (1 + taxaMes) + mensal;
+        totalInvestido += mensal;
+        meses.push({
+          mes: m,
+          investido: parseFloat(totalInvestido.toFixed(2)),
+          aporte: mensal,
+          juros: parseFloat(jurosMes.toFixed(2)),
+          patrimonio: parseFloat(saldo.toFixed(2))
+        });
+      }
+      const jurosAno = saldo - saldoInicioAno - mensal * 12;
+      resultado.push({
+        ano,
+        investido: parseFloat(totalInvestido.toFixed(2)),
+        aporteAnual: mensal * 12,
+        juros: parseFloat(jurosAno.toFixed(2)),
+        patrimonio: parseFloat(saldo.toFixed(2)),
+        meses
+      });
+    }
+    return resultado;
+  }
+
+  function renderTabela(dados) {
+    const tbody = document.getElementById('tabelaBody');
+    if (!tbody) return;
+    tbody.innerHTML = dados.map(d => {
+      const expanded = rowsExpandidas.has(d.ano);
+      const mesRows = expanded ? d.meses.map(m => `
+        <tr class="row-mes">
+          <td></td>
+          <td style="color:var(--muted);font-style:italic">Mês ${m.mes}</td>
+          <td>${fmt(m.investido)}</td>
+          <td>${fmt(m.aporte)}</td>
+          <td class="col-juros">${fmt(m.juros)}</td>
+          <td class="col-patrim">${fmt(m.patrimonio)}</td>
+        </tr>`).join('') : '';
+      return `
+        <tr class="row-ano${expanded ? ' expanded' : ''}">
+          <td><button class="btn-expand${expanded ? ' open' : ''}" onclick="toggleRow(${d.ano})">▶</button></td>
+          <td class="col-ano">${d.ano}</td>
+          <td>${fmt(d.investido)}</td>
+          <td>${fmt(d.aporteAnual)}</td>
+          <td class="col-juros">${fmt(d.juros)}</td>
+          <td class="col-patrim">${fmt(d.patrimonio)}</td>
+        </tr>${mesRows}`;
+    }).join('');
+  }
+
+  function toggleRow(ano) {
+    if (rowsExpandidas.has(ano)) {
+      rowsExpandidas.delete(ano);
+    } else {
+      rowsExpandidas.add(ano);
+    }
+    renderTabela(dadosAnuaisCache);
+  }
+
+  function setModoChart(modo) {
+    modoChart = modo;
+    const tabN = document.getElementById('tabNominal');
+    const tabP = document.getElementById('tabPoderCompra');
+    if (tabN) tabN.classList.toggle('active', modo === 'nominal');
+    if (tabP) tabP.classList.toggle('active', modo === 'poder');
+    calcular();
+  }
+
+  function toggleIndicesDropdown() {
+    const d = document.getElementById('indicesDropdown');
+    if (!d) return;
+    d.classList.toggle('open');
+    if (d.classList.contains('open')) {
+      setTimeout(() => document.addEventListener('click', fecharDropdownFora, { once: true }), 0);
+    }
+  }
+
+  function fecharDropdownFora(e) {
+    const wrap = document.querySelector('.add-indice-wrap');
+    if (wrap && !wrap.contains(e.target)) {
+      const d = document.getElementById('indicesDropdown');
+      if (d) d.classList.remove('open');
+    }
+  }
+
+  function adicionarIndice(nome, taxa, cor) {
+    if (indicesAtivos.find(i => i.nome === nome)) return;
+    const corFinal = cor || CORES_INDICES[indicesAtivos.length % CORES_INDICES.length];
+    indicesAtivos.push({ nome, taxa, cor: corFinal });
+    const d = document.getElementById('indicesDropdown');
+    if (d) d.classList.remove('open');
+    renderChips();
+    calcular();
+  }
+
+  function adicionarCustom() {
+    const input = document.getElementById('taxaCustom');
+    if (!input) return;
+    const taxa = parseFloat(input.value);
+    if (!taxa || taxa <= 0) return;
+    const nome = taxa.toFixed(1).replace('.', ',') + '% a.a.';
+    adicionarIndice(nome, taxa);
+    input.value = '';
+  }
+
+  function removerIndice(nome) {
+    indicesAtivos = indicesAtivos.filter(i => i.nome !== nome);
+    renderChips();
+    calcular();
+  }
+
+  function renderChips() {
+    const wrap = document.getElementById('indicesAtivas');
+    if (!wrap) return;
+    wrap.innerHTML = indicesAtivos.map(i => `
+      <div class="indice-chip" style="color:${i.cor};border-color:${i.cor}33;background:${i.cor}12">
+        <span class="chip-dot" style="background:${i.cor}"></span>
+        ${i.nome}
+        <button onclick="removerIndice('${i.nome.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')">&times;</button>
+      </div>`).join('');
+  }
+
+  function calcular() {
+    const inicial  = parseMoney(document.getElementById('inicial').value);
+    const mensal   = parseMoney(document.getElementById('mensal').value);
+    const taxa     = parseFloat(document.getElementById('taxa').value) || 0;
+    const prazo    = parseInt(document.getElementById('prazo').value) || 0;
+
+    if (prazo <= 0) return;
+
+    const taxaMes = aaToMes(taxa);
+    const meses   = prazo * 12;
+
+    function calcSerie(tm) {
+      let saldo = inicial, invested = inicial;
+      const sArr = [], iArr = [];
+      const step = Math.max(1, Math.floor(meses / 36));
+      for (let i = 1; i <= meses; i++) {
+        saldo = saldo * (1 + tm) + mensal;
+        invested += mensal;
+        if (i % step === 0 || i === meses) {
+          sArr.push(parseFloat(saldo.toFixed(2)));
+          iArr.push(parseFloat(invested.toFixed(2)));
+        }
+      }
+      return { final: saldo, invested, sArr, iArr };
+    }
+
+    const user  = calcSerie(taxaMes);
+    const totalInvestido = user.invested;
+    const juros = user.final - totalInvestido;
+
+    // ── SUMMARY BAR ──
+    const rentMensalPct = (taxaMes * 100).toFixed(2).replace('.', ',');
+    const rentAnualPct  = taxa.toFixed(1).replace('.', ',');
+    const el = id => document.getElementById(id);
+    if (el('sumValorInicial'))  el('sumValorInicial').textContent  = 'R$ ' + fmtShort(inicial);
+    if (el('sumAporteMensal'))  el('sumAporteMensal').textContent  = 'R$ ' + fmtShort(mensal);
+    if (el('sumRentAnual'))     el('sumRentAnual').textContent     = rentAnualPct + '%';
+    if (el('sumRentMensal'))    el('sumRentMensal').textContent    = rentMensalPct + '%';
+    if (el('sumPrazo'))         el('sumPrazo').textContent         = prazo + ' ano' + (prazo !== 1 ? 's' : '');
+
+    // ── HINTS ──
+    if (el('hintInicial')) el('hintInicial').textContent = 'R$ ' + formatMoney(inicial);
+    if (el('hintMensal'))  el('hintMensal').textContent  = 'R$ ' + formatMoney(mensal);
+    if (el('hintTaxa'))    el('hintTaxa').textContent    = rentAnualPct + '% ao ano ou ' + rentMensalPct + '% ao mês';
+    if (el('hintPrazo'))   el('hintPrazo').textContent   = prazo + ' ano' + (prazo !== 1 ? 's' : '') + ' (' + meses + ' meses) na simulação';
+
+    // ── KPI CARDS ──
+    if (el('kpiInvestido')) el('kpiInvestido').textContent = fmt(totalInvestido);
+    if (el('kpiJuros'))     el('kpiJuros').textContent     = fmt(juros);
+    if (el('kpiFinal'))     el('kpiFinal').textContent     = fmt(user.final);
+
+    // ── TABELA ──
+    dadosAnuaisCache = calcAnual(inicial, mensal, taxaMes, prazo);
+    renderTabela(dadosAnuaisCache);
+
+    // ── CHART ──
+    if (chartInstance) chartInstance.destroy();
+    const ctx = document.getElementById('myChart').getContext('2d');
+
+    const labelsAnuais  = dadosAnuaisCache.map(d => 'Ano ' + d.ano);
+    const patrimonioArr = dadosAnuaisCache.map(d => d.patrimonio);
+    const investidoArr  = dadosAnuaisCache.map(d => d.investido);
+
+    const patrimonioModo = modoChart === 'poder'
+      ? patrimonioArr.map((v, i) => parseFloat((v / Math.pow(1 + IPCA_FIXA, i + 1)).toFixed(2)))
+      : patrimonioArr;
+
+    const datasetsBase = [
+      {
+        label: 'Patrimônio Total',
+        data: patrimonioModo,
+        borderColor: '#2C6E49',
+        backgroundColor: 'rgba(44,110,73,0.12)',
+        fill: true, tension: 0.4, pointRadius: 0, borderWidth: 2.5
+      },
+      {
+        label: 'Total Investido',
+        data: investidoArr,
+        borderColor: '#7EC820',
+        backgroundColor: 'transparent',
+        fill: false, tension: 0.4, pointRadius: 0, borderWidth: 2
+      }
+    ];
+
+    const datasetsIndices = indicesAtivos.map(ind => {
+      const serie = [];
+      let saldo = inicial;
+      const tm = aaToMes(ind.taxa);
+      for (let ano = 1; ano <= prazo; ano++) {
+        for (let m = 0; m < 12; m++) { saldo = saldo * (1 + tm) + mensal; }
+        serie.push(parseFloat(saldo.toFixed(2)));
+      }
+      return {
+        label: ind.nome,
+        data: serie,
+        borderColor: ind.cor,
+        backgroundColor: 'transparent',
+        fill: false, tension: 0.4, pointRadius: 0, borderWidth: 1.8,
+        borderDash: [4, 4]
+      };
+    });
+
+    chartInstance = new Chart(ctx, {
+      type: 'line',
+      data: { labels: labelsAnuais, datasets: [...datasetsBase, ...datasetsIndices] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { labels: { font: { size: 10, family: 'JetBrains Mono', weight: '600' }, color: '#5A6B5C', boxWidth: 12, padding: 14 } },
+          tooltip: {
+            backgroundColor: '#FEFCF4',
+            borderColor: '#1C1814', borderWidth: 2,
+            titleColor: '#1C1814', bodyColor: '#1C1814',
+            titleFont: { family: 'JetBrains Mono' }, bodyFont: { family: 'JetBrains Mono' },
+            callbacks: { label: c => ` ${c.dataset.label}: ${fmt(c.parsed.y)}` }
+          }
+        },
+        scales: {
+          x: { ticks: { color: '#8A8478', font: { size: 9, family: 'JetBrains Mono' } }, grid: { color: 'rgba(28,24,20,0.06)' } },
+          y: { ticks: { color: '#8A8478', font: { size: 9, family: 'JetBrains Mono' }, callback: v => fmtShort(v) }, grid: { color: 'rgba(28,24,20,0.08)' } }
+        }
+      }
+    });
+  }
+
+  window.addEventListener('load', () => {
+    ['inicial','mensal'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = formatMoney(parseMoney(el.value));
+    });
+    calcular();
+  });
+
+  /* ── LEAD MODAL ── */
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw17-ed3TWiN-ojOD99yzraO2W0wDeE9OUvSQkBV1F7ZpveMQNHfyMPctCp2mmqzNZtMg/exec';
+  let leadEnviado = false;
+
+  function abrirLeadModal(e) {
+    if (e) e.preventDefault();
+    if (leadEnviado) { document.getElementById('calculadora').scrollIntoView({ behavior: 'smooth' }); return; }
+    document.getElementById('leadOverlay').classList.add('open');
+    setTimeout(() => document.getElementById('leadNome').focus(), 100);
+  }
+  function fecharLeadModal() {
+    document.getElementById('leadOverlay').classList.remove('open');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('leadOverlay').addEventListener('click', function(e) {
+      if (e.target === this) fecharLeadModal();
+    });
+
+    document.getElementById('leadForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('leadSubmitBtn');
+      btn.disabled = true; btn.textContent = 'Enviando…';
+      const nome     = document.getElementById('leadNome').value.trim();
+      const email    = document.getElementById('leadEmail').value.trim();
+      const whatsapp = document.getElementById('leadWhatsapp').value.trim();
+      const inicial  = document.getElementById('inicial').value || '';
+      const mensal   = document.getElementById('mensal').value || '';
+      const taxa     = document.getElementById('taxa').value || '';
+      const prazo    = document.getElementById('prazo').value + ' ' + document.getElementById('prazoUnidade').value;
+      const resultado = document.getElementById('r-total').textContent || '';
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST', mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nome, email, whatsapp, inicial, mensal, taxa, prazo, resultado })
+        });
+      } catch(err) {}
+      leadEnviado = true;
+      fecharLeadModal();
+      setTimeout(() => document.getElementById('calculadora').scrollIntoView({ behavior: 'smooth' }), 150);
+    });
+  });
+</script>
+
+<!-- LEAD MODAL -->
+<div class="lead-overlay" id="leadOverlay">
+  <div class="lead-modal">
+    <div class="lead-modal-bar"></div>
+    <button class="lead-modal-close" onclick="fecharLeadModal()" aria-label="Fechar">×</button>
+    <div class="lead-modal-icon">
+      <svg width="24" height="24" viewBox="0 0 26 26" fill="none">
+        <polyline points="3,20 9,14 13,18 18,10 23,5" stroke="#2C6E49" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="23" cy="5" r="2.5" fill="#2C6E49"/>
+        <circle cx="23" cy="5" r="5.5" fill="rgba(44,110,73,0.15)"/>
+      </svg>
+    </div>
+    <h2>Veja seu resultado</h2>
+    <p>Preencha rapidinho para liberar a simulação completa com comparativo de rentabilidade.</p>
+    <form id="leadForm" novalidate>
+      <div class="lead-field">
+        <label>Seu nome</label>
+        <input type="text" id="leadNome" placeholder="João Silva" required autocomplete="name" />
+      </div>
+      <div class="lead-field">
+        <label>E-mail</label>
+        <input type="email" id="leadEmail" placeholder="joao@email.com" required autocomplete="email" />
+      </div>
+      <div class="lead-field">
+        <label>WhatsApp</label>
+        <input type="tel" id="leadWhatsapp" placeholder="(35) 99999-9999" required autocomplete="tel" />
+      </div>
+      <button type="submit" class="lead-btn" id="leadSubmitBtn">Ver minha simulação →</button>
+    </form>
+    <p class="lead-privacy">🔒 Seus dados são privados. Sem spam.</p>
+  </div>
+</div>
+
+</body>
+</html>
